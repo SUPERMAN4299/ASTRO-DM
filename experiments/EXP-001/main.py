@@ -29,44 +29,43 @@ a_bar = (v_bar * 1000)**2 / r_si
 delta_a = a_obs - a_bar
 
 
-plt.errorbar(
+# Graph 1: Rotational Velocity
+fig_vel, ax_vel = plt.subplots()
+
+ax_vel.errorbar(
     radius,
     velocity,
     yerr=uncertainty,
     fmt="o-",
     capsize=3,
-    label="Observed velocity"
+    label="Observed velocity",
 )
-
-plt.plot(
+ax_vel.plot(
     radius,
     v_bar,
     color="red",
-    label="Baryonic prediction"
+    label="Baryonic prediction",
 )
+ax_vel.axvspan(14.050, 44.080, color="yellow", alpha=0.3, label="outer region")
+ax_vel.set_xlabel("Galactic Radius (kpc)")
+ax_vel.set_ylabel("Rotational Velocity (km/s)")
+ax_vel.set_title("NGC 3198 — Galactic Rotation Curve")
+ax_vel.legend()
+ax_vel.grid(alpha=0.3)
+fig_vel.tight_layout()
+fig_vel.savefig("NGC3198_rotation.png", dpi=300)
 
-plt.figure()
+# Graph 2: Gravitational Acceleration
+fig_acc, ax_acc = plt.subplots()
 
-plt.plot(radius, a_obs, label="Observed acceleration")
-plt.plot(radius, a_bar, label="Baryonic acceleration")
-plt.plot(radius, delta_a, label="Acceleration discrepancy")
+ax_acc.plot(radius, a_obs, label="Observed acceleration")
+ax_acc.plot(radius, a_bar, label="Baryonic acceleration")
+ax_acc.plot(radius, delta_a, label="Acceleration discrepancy")
+ax_acc.set_xlabel("Galactic Radius (kpc)")
+ax_acc.set_ylabel("Acceleration (m/s²)")
+ax_acc.set_title("NGC 3198 — Gravitational Acceleration")
+ax_acc.legend()
+ax_acc.grid(alpha=0.3)
+fig_acc.tight_layout()
 
-plt.xlabel("Galactic Radius (kpc)")
-plt.ylabel("Acceleration (m/s²)")
-plt.title("NGC 3198 — Gravitational Acceleration")
-plt.legend()
-plt.grid(alpha=0.3)
-plt.tight_layout()
-plt.show()
-
-plt.xlabel("Galactic Radius (kpc)")
-plt.ylabel("Rotational Velocity (km/s)")
-plt.title("NGC 3198 — Galactic Rotation Curve")
-
-plt.axvspan(14.050, 44.080,color="yellow", alpha=0.3, label="outer region")
-
-plt.legend()
-plt.grid(alpha=0.3)
-plt.tight_layout()
-plt.savefig("NGC3198_rotation.png", dpi=300)
 plt.show()
