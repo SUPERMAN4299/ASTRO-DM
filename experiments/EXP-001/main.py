@@ -13,11 +13,25 @@ def compute_baryonic_velocity(gas, disk, bulge, y_disk, y_bulge):
     return np.sqrt(np.where(v_squared >= 0, v_squared, np.nan))
 
 
+def style_axes(ax, xlabel, ylabel, title):
+    """Apply consistent labels, title, legend, and grid to an axes."""
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+
+# ==============================================================================
+# 1. Configuration & Data Loading
+# ==============================================================================
 EXP_DIR = Path(__file__).resolve().parent
 DATA_PATH = EXP_DIR.parent.parent / "datasets" / "NGC3198_rotmod.dat"
 
-data = np.loadtxt(DATA_PATH)
+Y_disk = 0.5   # disk mass-to-light ratio
+Y_bulge = 0.7  # bulge mass-to-light ratio
 
+data = np.loadtxt(DATA_PATH)
 radius = data[:, 0]       # Rad (kpc)
 velocity = data[:, 1]     # Vobs (km/s)
 uncertainty = data[:, 2]  # errV (km/s)
@@ -25,9 +39,10 @@ gas = data[:, 3]          # Vgas (km/s)
 disk = data[:, 4]         # Vdisk (km/s)
 bulge = data[:, 5]        # Vbulge (km/s)
 
-Y_disk = 0.5              # disk mass-to-light ratio
-Y_bulge = 0.7             # bulge mass-to-light ratio
 
+# ==============================================================================
+# 2. Kinematics & Discrepancy Calculations
+# ==============================================================================
 r_si = radius * 3.0857e19
 
 a_obs = (velocity * 1000) ** 2 / r_si
@@ -50,6 +65,18 @@ Z = np.divide(
 )
 
 
+# ==============================================================================
+# 3. Summary Statistics
+# ==============================================================================
+max_z_idx = np.nanargmax(Z)
+print("Maximum Z:", Z[max_z_idx])
+print("Radius:", radius[max_z_idx], "kpc")
+print("Points outside ±3:", np.sum(np.abs(Z) > 3))
+
+
+# ==============================================================================
+# 4. Plotting
+# ==============================================================================
 # Graph 1: Rotational Velocity
 fig_vel, ax_vel = plt.subplots()
 ax_vel.errorbar(
@@ -62,11 +89,12 @@ ax_vel.errorbar(
 )
 ax_vel.plot(radius, v_bar, color="red", label="Baryonic prediction")
 ax_vel.axvspan(14.050, 44.080, color="yellow", alpha=0.3, label="outer region")
-ax_vel.set_xlabel("Galactic Radius (kpc)")
-ax_vel.set_ylabel("Rotational Velocity (km/s)")
-ax_vel.set_title("NGC 3198 — Galactic Rotation Curve")
-ax_vel.legend()
-ax_vel.grid(alpha=0.3)
+style_axes(
+    ax_vel,
+    "Galactic Radius (kpc)",
+    "Rotational Velocity (km/s)",
+    "NGC 3198 — Galactic Rotation Curve",
+)
 fig_vel.tight_layout()
 fig_vel.savefig(EXP_DIR / "NGC3198_rotation.png", dpi=300)
 
@@ -75,22 +103,24 @@ fig_acc, ax_acc = plt.subplots()
 ax_acc.plot(radius, a_obs, label="Observed acceleration")
 ax_acc.plot(radius, a_bar, label="Baryonic acceleration")
 ax_acc.plot(radius, delta_a, label="Acceleration discrepancy")
-ax_acc.set_xlabel("Galactic Radius (kpc)")
-ax_acc.set_ylabel("Acceleration (m/s²)")
-ax_acc.set_title("NGC 3198 — Gravitational Acceleration")
-ax_acc.legend()
-ax_acc.grid(alpha=0.3)
+style_axes(
+    ax_acc,
+    "Galactic Radius (kpc)",
+    "Acceleration (m/s²)",
+    "NGC 3198 — Gravitational Acceleration",
+)
 fig_acc.tight_layout()
 
 # Graph 3: Mass Discrepancy
 fig_disc, ax_disc = plt.subplots()
 ax_disc.plot(radius, D, "o-", label="Mass discrepancy")
 ax_disc.axhline(y=1, color="red", linestyle="--")
-ax_disc.set_xlabel("Galactic Radius (kpc)")
-ax_disc.set_ylabel("Mass Discrepancy Factor")
-ax_disc.set_title("NGC 3198 — Mass Discrepancy")
-ax_disc.legend()
-ax_disc.grid(alpha=0.3)
+style_axes(
+    ax_disc,
+    "Galactic Radius (kpc)",
+    "Mass Discrepancy Factor",
+    "NGC 3198 — Mass Discrepancy",
+)
 fig_disc.tight_layout()
 
 # Graph 4: Sensitivity Analysis
@@ -107,11 +137,12 @@ for y_disk_val in [0.3, 0.5, 0.7, 1.0, 1.5]:
     v_model = compute_baryonic_velocity(gas, disk, bulge, y_disk_val, Y_bulge)
     ax_sens.plot(radius, v_model, label=f"Disk M/L = {y_disk_val}")
 
-ax_sens.set_xlabel("Galactic Radius (kpc)")
-ax_sens.set_ylabel("Rotational Velocity (km/s)")
-ax_sens.set_title("NGC 3198 — Sensitivity Analysis")
-ax_sens.legend()
-ax_sens.grid(alpha=0.3)
+style_axes(
+    ax_sens,
+    "Galactic Radius (kpc)",
+    "Rotational Velocity (km/s)",
+    "NGC 3198 — Sensitivity Analysis",
+)
 fig_sens.tight_layout()
 
 # Graph 5: Uncertainty Analysis
@@ -121,20 +152,12 @@ ax_unc.axhline(0, color="black", linestyle="--")
 ax_unc.axhline(3, color="red", linestyle="--")
 ax_unc.axhline(-3, color="red", linestyle="--")
 ax_unc.axhspan(-3, 3, color="green", alpha=0.1)
-ax_unc.set_xlabel("Galactic Radius (kpc)")
-ax_unc.set_ylabel("Normalized Residual (Z)")
-ax_unc.set_title("NGC 3198 — Uncertainty Analysis")
-ax_unc.legend()
-ax_unc.grid(alpha=0.3)
+style_axes(
+    ax_unc,
+    "Galactic Radius (kpc)",
+    "Normalized Residual (Z)",
+    "NGC 3198 — Uncertainty Analysis",
+)
 fig_unc.tight_layout()
-
-
-i = np.nanargmax(Z)
-
-print("Maximum Z:", Z[i])
-print("Radius:", radius[i], "kpc")
-
-print("Points outside ±3:",
-      np.sum(np.abs(Z) > 3))
 
 plt.show()
